@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  arcade-games:
+    image: ${ARCADE_GAMES_IMAGE:-ghcr.io/long2know/arcade-games:latest}
+    container_name: arcade-games
+    restart: unless-stopped
+    user: 1000:1000
+    environment:
+      PUID: 1000
+      PGID: 1000
+      BASE_URL: /arcade-games
+      ASPNETCORE_ENVIRONMENT: Production
+    ports:
+      - 8915:8080
+    volumes:
+      - ${DOCKER_DATA}/games/arcade-games:/app/data
