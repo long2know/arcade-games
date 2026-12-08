@@ -39,10 +39,9 @@ jobs:
           fi
           docker cp arcade-games:/app/GamePortal.staticwebassets.endpoints.json "$RUNNER_TEMP/assets.json"
           python3 scripts/check-assets.py "$url" "$RUNNER_TEMP/assets.json"
-          google-chrome --headless --disable-gpu --disable-dev-shm-usage --no-first-run \
-            --user-data-dir="$RUNNER_TEMP/arcade-chrome" --dump-dom --virtual-time-budget=15000 \
-            "$url" > "$RUNNER_TEMP/arcade.html"
-          grep -F 'Play Galaga</button>' "$RUNNER_TEMP/arcade.html"
+          python3 -m venv "$RUNNER_TEMP/arcade-browser"
+          "$RUNNER_TEMP/arcade-browser/bin/pip" install --quiet -r scripts/requirements-browser.txt
+          "$RUNNER_TEMP/arcade-browser/bin/python" scripts/check-menu.py "$url"
 
       - name: Push the tested image to GHCR
         env:

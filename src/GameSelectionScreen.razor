@@ -1,0 +1,42 @@
+@page "/"
+@using GamePortal.GameCore
+
+@if (selection is { CreateGame: not null })
+{
+    <GamePlayer @key="selection.Id" Selection="selection" />
+}
+else
+{
+    <nav aria-labelledby="game-menu">
+        <h2 id="game-menu">Choose a game</h2>
+        @if (GameId is not null)
+        {
+            <p role="status">That game isn't available in this build.</p>
+        }
+        <ul class="game-list">
+            @foreach (var entry in GameManager.Catalog)
+            {
+                <li>
+                    @if (entry.CreateGame is not null)
+                    {
+                        <a href="@($"?game={entry.Id}")">Play @entry.Title</a>
+                    }
+                    else
+                    {
+                        <span>@entry.Title</span> <small>Not included in this build</small>
+                    }
+                </li>
+            }
+        </ul>
+    </nav>
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "game")]
+    private string? GameId { get; set; }
+
+    private GameListing? selection;
+
+    protected override void OnParametersSet() =>
+        selection = GameManager.Catalog.FirstOrDefault(entry => entry.Id == GameId);
+}

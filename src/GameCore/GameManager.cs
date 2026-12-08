@@ -8,11 +8,22 @@ using GamePortal.Physics;
 
 namespace GamePortal.GameCore
 {
+    public sealed record GameListing(string Id, string Title, Func<GameEngine>? CreateGame = null);
+
     /// <summary>
     /// Manages multiple games and game selection
     /// </summary>
     public class GameManager
     {
+        public static IReadOnlyList<GameListing> Catalog { get; } =
+        [
+            new("game1", "Galaga", () => new GalagaGame()),
+            new("game2", "Space Invaders"),
+            new("game3", "Arkanoid"),
+            new("game4", "Pac-Man"),
+            new("game5", "Donkey Kong")
+        ];
+
         private Dictionary<string, Func<GameEngine>> _gameFactories;
         private GameEngine? _currentGame;
         private GameState _currentGameState;
@@ -29,7 +40,11 @@ namespace GamePortal.GameCore
 
         private void InitializeGameFactories()
         {
-            _gameFactories["game1"] = () => new GalagaGame();
+            foreach (var game in Catalog)
+            {
+                if (game.CreateGame is { } factory)
+                    _gameFactories.Add(game.Id, factory);
+            }
         }
 
         public void Initialize()
@@ -88,5 +103,6 @@ namespace GamePortal.GameCore
 
         public GameState CurrentGameState => _currentGameState;
         public string? SelectedGame => _selectedGame;
+        public GameEngine? CurrentGame => _currentGame;
     }
 }

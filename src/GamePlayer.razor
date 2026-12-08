@@ -1,0 +1,84 @@
+@using GamePortal.GameCore
+@using GamePortal.Graphics
+@using GamePortal.Input
+@using Microsoft.AspNetCore.Components.Web
+@implements IDisposable
+@inject NavigationManager Navigation
+
+<h2>@Selection.Title</h2>
+<a href="./">Back to game menu</a>
+<p>Move with the arrow keys. Hold Space to fire. Press Escape for the menu.</p>
+@if (manager.CurrentGame is GalagaGame game)
+{
+    @if (game.GetCurrentGameState() == GameState.GameOver)
+    {
+        <p>Game over. Final score: @game.Score</p>
+        <button @onclick="PlayAsync">Play again</button>
+    }
+    else
+    {
+        <p>Score: @game.Score &middot; Lives: @game.Lives &middot; Level: @game.Level</p>
+    }
+}
+<div id="playfield" @ref="playfield" tabindex="0" aria-label="@(Selection.Title + " playfield")"
+     @onkeydown="KeyDown" @onkeyup="e => input.SetKeyState(e.Code, false)"
+     @onblur="input.ClearKeys">
+    <svg viewBox="0 0 800 600" role="img" aria-label="Game board">
+        @foreach (var sprite in renderer.Rectangles)
+        {
+            <rect x="@sprite.X" y="@sprite.Y" width="@sprite.Width" height="@sprite.Height" fill="@sprite.Fill" />
+        }
+    </svg>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public GameListing Selection { get; set; } = default!;
+
+    private readonly GameManager manager = new();
+    private readonly InputManager input = new();
+    private readonly Renderer renderer = new();
+    private ElementReference playfield;
+    private PeriodicTimer? timer;
+
+    protected override void OnInitialized()
+    {
+        manager.Initialize();
+        manager.SelectGame(Selection.Id);
+        input.Initialize();
+        renderer.Initialize();
+    }
+
+    protected override Task OnAfterRenderAsync(bool firstRender) =>
+        firstRender ? PlayAsync() : Task.CompletedTask;
+
+    private void KeyDown(KeyboardEventArgs key)
+    {
+        if (key.Code == "Escape") Navigation.NavigateTo("./");
+        else input.SetKeyState(key.Code, true);
+    }
+
+    private async Task PlayAsync()
+    {
+        manager.StartGame();
+        var game = manager.CurrentGame ?? throw new InvalidOperationException($"Cannot start {Selection.Title}.");
+        game.Render(renderer);
+        input.ClearKeys();
+
+        using var clock = new PeriodicTimer(TimeSpan.FromSeconds(1d / 60));
+        timer = clock;
+        await playfield.FocusAsync();
+        while (game.GetCurrentGameState() == GameState.Playing && await clock.WaitForNextTickAsync())
+        {
+            game.HandleInput(input);
+            game.Update();
+            game.Render(renderer);
+            StateHasChanged();
+        }
+    }
+
+    public void Dispose()
+    {
+        timer?.Dispose();
+        manager.CurrentGame?.Stop();
+    }
+}

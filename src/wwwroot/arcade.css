@@ -2,6 +2,10 @@
 main { max-width: 800px; margin: 1rem auto; }
 h1, h2, p { margin: .5rem 0; }
 button { font: inherit; padding: .4rem 1rem; }
+a { color: #70d6ff; }
+.game-list { list-style: none; padding: 0; }
+.game-list li { padding: .65rem 0; border-bottom: 1px solid #576477; }
+.game-list small { color: #bac6d6; margin-left: .5rem; }
 #playfield { margin-top: .75rem; background: #030609; border: 1px solid #576477; }
 #playfield:focus-visible { outline: 2px solid #70d6ff; }
 svg { display: block; width: 100%; }
