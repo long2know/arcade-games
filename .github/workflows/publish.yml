@@ -33,7 +33,10 @@ jobs:
           trap 'docker compose down' EXIT
           docker compose up --detach --no-build --pull never
           url=http://localhost:8915/arcade-games/
-          curl --fail --silent --show-error --retry 20 --retry-connrefused "$url" -o /dev/null
+          if ! curl -fsS --retry 20 --retry-all-errors --retry-delay 1 --max-time 5 "$url" -o /dev/null; then
+            docker compose logs
+            exit 1
+          fi
           docker cp arcade-games:/app/GamePortal.staticwebassets.endpoints.json "$RUNNER_TEMP/assets.json"
           python3 scripts/check-assets.py "$url" "$RUNNER_TEMP/assets.json"
           google-chrome --headless --disable-gpu --disable-dev-shm-usage --no-first-run \
