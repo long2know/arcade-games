@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <base href="./">
+    <title>Arcade Games</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+    <main id="arcade">Loading arcade games&hellip;</main>
+    <script>
+        document.addEventListener("keydown", event => {
+            if (event.target.id === "playfield" && (event.code.startsWith("Arrow") || event.code === "Space"))
+                event.preventDefault();
+        });
+    </script>
+    <script src="_framework/blazor.webassembly.js"></script>
+</body>
+</html>

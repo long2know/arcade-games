@@ -67,6 +67,12 @@ namespace GamePortal.Input
             _keys[key] = pressed;
         }
 
+        public void ClearKeys()
+        {
+            _keys.Clear();
+            _previousKeys.Clear();
+        }
+
         public void UpdatePreviousStates()
         {
             if (!_isInitialized) return;

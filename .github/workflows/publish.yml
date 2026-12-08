@@ -1,0 +1,53 @@
+name: Publish arcade games
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency: publish-arcade-games
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ARCADE_GAMES_IMAGE: ghcr.io/long2know/arcade-games:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Build image
+        run: docker build --label "org.opencontainers.image.revision=$GITHUB_SHA" -t "$ARCADE_GAMES_IMAGE" .
+
+      - name: Run the Compose service and verify its game and assets
+        env:
+          DOCKER_DATA: ${{ runner.temp }}/arcade-data
+        run: |
+          trap 'docker compose down' EXIT
+          docker compose up --detach --no-build --pull never
+          url=http://localhost:8915/arcade-games/
+          curl --fail --silent --show-error --retry 20 --retry-connrefused "$url" -o /dev/null
+          docker cp arcade-games:/app/GamePortal.staticwebassets.endpoints.json "$RUNNER_TEMP/assets.json"
+          python3 scripts/check-assets.py "$url" "$RUNNER_TEMP/assets.json"
+          google-chrome --headless --disable-gpu --disable-dev-shm-usage --no-first-run \
+            --user-data-dir="$RUNNER_TEMP/arcade-chrome" --dump-dom --virtual-time-budget=15000 \
+            "$url" > "$RUNNER_TEMP/arcade.html"
+          grep -F 'Play Galaga</button>' "$RUNNER_TEMP/arcade.html"
+
+      - name: Push the tested image to GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          latest=ghcr.io/long2know/arcade-games:latest
+          docker push "$ARCADE_GAMES_IMAGE"
+          docker tag "$ARCADE_GAMES_IMAGE" "$latest"
+          docker push "$latest"
+          docker buildx imagetools inspect "$latest"

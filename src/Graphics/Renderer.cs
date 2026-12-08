@@ -8,6 +8,11 @@ namespace GamePortal.Graphics
     /// </summary>
     public class Renderer
     {
+        public readonly record struct Rectangle(int X, int Y, int Width, int Height, string Fill);
+
+        private readonly List<Rectangle> _rectangles = new();
+        public IReadOnlyList<Rectangle> Rectangles => _rectangles;
+
         private bool _isInitialized;
 
         public Renderer()
@@ -32,8 +37,12 @@ namespace GamePortal.Graphics
         public void ClearScreen()
         {
             if (!_isInitialized) return;
-            // Clear the screen
-            Console.WriteLine("Clearing screen.");
+            _rectangles.Clear();
+        }
+
+        public void DrawRectangle(int x, int y, int width, int height, int color)
+        {
+            _rectangles.Add(new(x, y, width, height, $"#{color:X6}"));
         }
         
         public void DrawSprite(float x, float y, string spriteName)

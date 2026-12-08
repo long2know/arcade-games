@@ -14,7 +14,6 @@ namespace GamePortal.GameCore
     public class GameEngine
     {
         private GameState _currentGameState;
-        private bool _isRunning;
         private float _deltaTime;
         
         // Game systems
@@ -30,7 +29,6 @@ namespace GamePortal.GameCore
         public GameEngine()
         {
             _currentGameState = GameState.Menu;
-            _isRunning = false;
             _gameEntities = new List<GameEntity>();
             
             // Initialize game systems
@@ -41,7 +39,7 @@ namespace GamePortal.GameCore
             _renderer = new Renderer();
         }
         
-        public void Initialize()
+        public virtual void Initialize()
         {
             // Load game assets
             _assetManager.LoadAssets();
@@ -70,10 +68,10 @@ namespace GamePortal.GameCore
                 case GameState.Menu:
                     // Load menu state
                     break;
-                case GameState.Gameplay:
+                case GameState.Playing:
                     // Load gameplay state
                     break;
-                case GameState.Pause:
+                case GameState.Paused:
                     // Load pause state
                     break;
                 case GameState.GameOver:
@@ -84,28 +82,20 @@ namespace GamePortal.GameCore
         
         public void Start()
         {
-            _isRunning = true;
-            GameLoop();
+            SetGameState(GameState.Playing);
         }
         
         public void Stop()
         {
-            _isRunning = false;
+            SetGameState(GameState.Paused);
         }
         
-        private void GameLoop()
+        public virtual void HandleInput(InputManager inputManager)
         {
-            while (_isRunning)
-            {
-                Update();
-                Render();
-                
-                // Control frame rate (adjust as needed)
-                System.Threading.Thread.Sleep(16); // ~60 FPS
-            }
+            _inputManager = inputManager;
         }
         
-        private void Update()
+        public virtual void Update()
         {
             // Calculate delta time
             _deltaTime = 1.0f / 60.0f; // Assuming 60 FPS
@@ -118,9 +108,6 @@ namespace GamePortal.GameCore
             
             // Update game entities
             UpdateGameEntities();
-            
-            // Update audio
-            _audioManager.Update();
         }
         
         private void UpdateGameEntities()
@@ -130,7 +117,7 @@ namespace GamePortal.GameCore
                 var entity = _gameEntities[i];
                 if (entity.IsActive && !entity.IsDestroyed)
                 {
-                    entity.Update(_deltaTime);
+                    entity.Update();
                 }
                 else if (entity.IsDestroyed)
                 {
@@ -139,22 +126,19 @@ namespace GamePortal.GameCore
             }
         }
         
-        private void Render()
+        public virtual void Render(Renderer renderer)
         {
             // Clear screen
-            _renderer.Clear();
+            renderer.ClearScreen();
             
             // Render game entities
             foreach (var entity in _gameEntities)
             {
                 if (entity.IsActive && !entity.IsDestroyed)
                 {
-                    entity.Render();
+                    entity.Render(renderer);
                 }
             }
-            
-            // Present frame
-            _renderer.Present();
         }
         
         public void AddEntity(GameEntity entity)

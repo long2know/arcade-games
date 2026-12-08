@@ -1,0 +1,67 @@
+@using GamePortal.GameCore
+@using GamePortal.Graphics
+@using GamePortal.Input
+@using Microsoft.AspNetCore.Components.Web
+@implements IDisposable
+
+<h1>Arcade Games</h1>
+<h2>Galaga</h2>
+<p>Move with the arrow keys. Hold Space to fire.</p>
+@if (game is null || game.GetCurrentGameState() == GameState.GameOver)
+{
+    @if (game is not null)
+    {
+        <p>Game over. Final score: @game.Score</p>
+    }
+    <button @onclick="PlayAsync">@(game is null ? "Play Galaga" : "Play again")</button>
+}
+else
+{
+    <p>Score: @game.Score &middot; Lives: @game.Lives &middot; Level: @game.Level</p>
+}
+<div id="playfield" @ref="playfield" tabindex="0" aria-label="Galaga playfield"
+     @onkeydown="e => input.SetKeyState(e.Code, true)" @onkeyup="e => input.SetKeyState(e.Code, false)"
+     @onblur="input.ClearKeys">
+    <svg viewBox="0 0 800 600" role="img" aria-label="Game board">
+        @foreach (var sprite in renderer.Rectangles)
+        {
+            <rect x="@sprite.X" y="@sprite.Y" width="@sprite.Width" height="@sprite.Height" fill="@sprite.Fill" />
+        }
+    </svg>
+</div>
+
+@code {
+    private readonly InputManager input = new();
+    private readonly Renderer renderer = new();
+    private GalagaGame? game;
+    private ElementReference playfield;
+    private PeriodicTimer? timer;
+
+    protected override void OnInitialized()
+    {
+        input.Initialize();
+        renderer.Initialize();
+    }
+
+    private async Task PlayAsync()
+    {
+        game = new GalagaGame();
+        game.Initialize();
+        game.Start();
+        game.Render(renderer);
+        input.ClearKeys();
+        await playfield.FocusAsync();
+
+        using var clock = new PeriodicTimer(TimeSpan.FromSeconds(1d / 60));
+        timer = clock;
+        while (game.GetCurrentGameState() == GameState.Playing && await clock.WaitForNextTickAsync())
+        {
+            game.HandleInput(input);
+            game.Update();
+            game.Render(renderer);
+            StateHasChanged();
+        }
+    }
+
+    public void Dispose() => timer?.Dispose();
+}

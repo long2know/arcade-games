@@ -1,4 +1,5 @@
 using System;
+using GamePortal.Graphics;
 
 namespace GamePortal.GameCore
 {
@@ -53,7 +54,7 @@ namespace GamePortal.GameCore
                     break;
                 case 2: // Wave movement
                     X += _speed * _moveDirection * 0.7f; // Medium horizontal movement
-                    Y += Math.Sin(X * 0.05f) * 2; // Wave pattern
+                    Y += MathF.Sin(X * 0.05f) * 2; // Wave pattern
                     break;
             }
 
@@ -77,7 +78,6 @@ namespace GamePortal.GameCore
             if (_fireTimer >= FIRE_INTERVAL)
             {
                 _fireTimer = 0;
-                // Fire bullet (would be handled by game engine)
             }
 
             // Check if enemy should be removed (off screen)
@@ -98,6 +98,8 @@ namespace GamePortal.GameCore
         {
             return _isAlive;
         }
+
+        public bool ReadyToFire => _fireTimer == 0;
 
         public void SetAlive(bool alive)
         {

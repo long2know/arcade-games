@@ -1,4 +1,6 @@
 using System;
+using GamePortal.Graphics;
+using GamePortal.Input;
 
 namespace GamePortal.GameCore
 {
@@ -116,12 +118,19 @@ namespace GamePortal.GameCore
             _isMovingDown = false;
         }
 
-        public void Fire()
+        public void HandleInput(InputManager input)
         {
-            if (_fireCooldown <= 0)
-            {
-                _fireCooldown = FIRE_COOLDOWN_TIME;
-            }
+            _isMovingLeft = input.IsKeyDown("ArrowLeft");
+            _isMovingRight = input.IsKeyDown("ArrowRight");
+            _isMovingUp = input.IsKeyDown("ArrowUp");
+            _isMovingDown = input.IsKeyDown("ArrowDown");
+        }
+
+        public bool Fire()
+        {
+            if (_fireCooldown > 0) return false;
+            _fireCooldown = FIRE_COOLDOWN_TIME;
+            return true;
         }
 
         public void TakeDamage()

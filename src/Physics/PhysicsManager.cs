@@ -48,7 +48,7 @@ namespace GamePortal.Physics
             // Circle collision detection
             float dx = x2 - x1;
             float dy = y2 - y1;
-            float distance = Math.Sqrt(dx * dx + dy * dy);
+            float distance = MathF.Sqrt(dx * dx + dy * dy);
             bool collision = distance < (radius1 + radius2);
             
             System.Console.WriteLine($"Circle collision check: {(collision ? "HIT" : "MISS")}");

@@ -1,0 +1,7 @@
+:root { color-scheme: dark; font: 1rem system-ui, sans-serif; background: #101520; color: #eef4fa; }
+main { max-width: 800px; margin: 1rem auto; }
+h1, h2, p { margin: .5rem 0; }
+button { font: inherit; padding: .4rem 1rem; }
+#playfield { margin-top: .75rem; background: #030609; border: 1px solid #576477; }
+#playfield:focus-visible { outline: 2px solid #70d6ff; }
+svg { display: block; width: 100%; }

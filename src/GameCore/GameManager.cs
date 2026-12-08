@@ -14,9 +14,9 @@ namespace GamePortal.GameCore
     public class GameManager
     {
         private Dictionary<string, Func<GameEngine>> _gameFactories;
-        private GameEngine _currentGame;
+        private GameEngine? _currentGame;
         private GameState _currentGameState;
-        private string _selectedGame;
+        private string? _selectedGame;
         private bool _isInitialized;
 
         public GameManager()
@@ -29,10 +29,7 @@ namespace GamePortal.GameCore
 
         private void InitializeGameFactories()
         {
-            // Register available games with obfuscated names
-            _gameFactories["game1"] = () => new ArcadeGameEngine(); // Will implement this
-            _gameFactories["game2"] = () => new StrategicGameEngine(); // Will implement this
-            _gameFactories["game3"] = () => new TacticalGameEngine(); // Will implement this
+            _gameFactories["game1"] = () => new GalagaGame();
         }
 
         public void Initialize()
@@ -90,6 +87,6 @@ namespace GamePortal.GameCore
         }
 
         public GameState CurrentGameState => _currentGameState;
-        public string SelectedGame => _selectedGame;
+        public string? SelectedGame => _selectedGame;
     }
 }

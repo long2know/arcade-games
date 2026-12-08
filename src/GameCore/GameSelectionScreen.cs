@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using GamePortal.Graphics;
+using GamePortal.Input;
 
 namespace GamePortal.GameCore
 {

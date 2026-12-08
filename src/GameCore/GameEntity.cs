@@ -10,7 +10,15 @@ namespace GamePortal.GameCore
     /// </summary>
     public class GameEntity
     {
-        public Vector2 Position { get; set; }
+        public float X { get; set; }
+        public float Y { get; set; }
+        public int Width { get; protected set; }
+        public int Height { get; protected set; }
+        public Vector2 Position
+        {
+            get => new(X, Y);
+            set => (X, Y) = (value.X, value.Y);
+        }
         public Vector2 Velocity { get; set; }
         public float Rotation { get; set; }
         public float Scale { get; set; }
@@ -20,9 +28,9 @@ namespace GamePortal.GameCore
         public int MaxHealth { get; set; }
         public string Tag { get; set; }
         
-        public GameEntity()
+        public GameEntity(float x = 0, float y = 0)
         {
-            Position = new Vector2(0, 0);
+            Position = new Vector2(x, y);
             Velocity = new Vector2(0, 0);
             Rotation = 0f;
             Scale = 1f;
@@ -43,10 +51,12 @@ namespace GamePortal.GameCore
             Position += Velocity * deltaTime;
         }
         
+        public virtual void Update() => Update(1f / 60);
+
         /// <summary>
         /// Renders the entity
         /// </summary>
-        public virtual void Render()
+        public virtual void Render(Renderer renderer)
         {
             // Rendering logic would go here
         }

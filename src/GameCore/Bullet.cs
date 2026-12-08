@@ -1,4 +1,5 @@
 using System;
+using GamePortal.Graphics;
 
 namespace GamePortal.GameCore
 {
@@ -9,7 +10,6 @@ namespace GamePortal.GameCore
     {
         private float _speed;
         private bool _isPlayerBullet;
-        private bool _isActive;
 
         public Bullet(float x, float y, float speed, bool isPlayerBullet) : base(x, y)
         {
@@ -17,7 +17,6 @@ namespace GamePortal.GameCore
             Height = 16;
             _speed = speed;
             _isPlayerBullet = isPlayerBullet;
-            _isActive = true;
         }
 
         public override void Update()
@@ -35,7 +34,7 @@ namespace GamePortal.GameCore
             // Check if bullet is off screen
             if (Y < -Height || Y > 600)
             {
-                _isActive = false;
+                Destroy();
             }
         }
 
@@ -47,19 +46,6 @@ namespace GamePortal.GameCore
             renderer.DrawRectangle((int)X, (int)Y, Width, Height, color);
         }
 
-        public bool IsPlayerBullet()
-        {
-            return _isPlayerBullet;
-        }
-
-        public bool IsActive()
-        {
-            return _isActive;
-        }
-
-        public void SetActive(bool active)
-        {
-            _isActive = active;
-        }
+        public bool IsPlayerBullet => _isPlayerBullet;
     }
 }
